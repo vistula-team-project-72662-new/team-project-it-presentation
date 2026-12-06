@@ -3,7 +3,7 @@
 
 // Base URL of the FastAPI backend (must end with /api/v1, no trailing slash).
 // Local backend:  "http://127.0.0.1:8000/api/v1"
-export const API_BASE_URL = "team-project-it-presentation.onrender.com/api/v1";
+export const API_BASE_URL = "https://team-project-it-presentation.onrender.com/api/v1";
 
 // true  -> use the built-in Mock API (no backend needed, for UI development)
 // false -> talk to the real backend at API_BASE_URL (use this for the published site)
