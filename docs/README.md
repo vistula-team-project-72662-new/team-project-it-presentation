@@ -42,7 +42,7 @@ frontend/
 ES modules do not work from `file://`, so serve the folder over HTTP:
 
 ```bash
-cd frontend
+cd docs
 python -m http.server 5500
 ```
 
