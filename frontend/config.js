@@ -7,7 +7,7 @@ export const API_BASE_URL = "https://YOUR-BACKEND.onrender.com/api/v1";
 
 // true  -> use the built-in Mock API (no backend needed, for UI development)
 // false -> talk to the real backend at API_BASE_URL (use this for the published site)
-export const USE_MOCK_API = true;
+export const USE_MOCK_API = false;
 
 // Must match the backend limit.
 export const MAX_INPUT_CHARS = 20000;
