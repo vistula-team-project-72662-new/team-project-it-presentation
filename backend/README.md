@@ -11,7 +11,6 @@ cd backend
 py -3.11 -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-Copy-Item .env.example .env
 ```
 
 Fill in the real values in `.env`, then start the server:
@@ -54,6 +53,8 @@ All endpoints are under `/api/v1`. `GET /health` and `POST /sessions` are public
 - `GET /analyses/{id}`, `DELETE /analyses/{id}`, and `DELETE /history` manage analysis history.
 
 Input is limited to 20,000 characters. Common passwords, API keys, Bearer tokens, and cookies are masked before the input is sent to Gemini and saved. The server does not call APIs described in user input or execute diagnostic commands. Rate limits are stored in process memory, so they reset on Render Free restarts and are tracked separately by each process.
+
+Unhandled Python errors log their exception type and stack frames to Uvicorn's error log. Exception text and request contents are not logged.
 
 ## Render Free Web Service
 

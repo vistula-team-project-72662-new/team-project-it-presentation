@@ -6,6 +6,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Header, Query
 
 from app.core.config import get_settings
+from app.core.diagnostics import log_trace
 from app.core.errors import ConfigurationError
 from app.core.security import create_guest_token, mask_secrets, token_hash, valid_guest_token
 from app.database.client import get_supabase
@@ -113,6 +114,7 @@ def create_session(db: Any = Depends(get_supabase)) -> dict[str, str]:
             {"token_hash": token_hash(token), "expires_at": expires_at.isoformat()}
         ).execute()
     except Exception as error:
+        log_trace(error, "Supabase session insert failed")
         raise APIError(
             503,
             "SUPABASE_ERROR",

@@ -9,6 +9,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.routes import APIError, router
 from app.core.config import get_settings
+from app.core.diagnostics import log_trace
 from app.core.errors import ConfigurationError
 
 
@@ -57,7 +58,8 @@ async def apply_rate_limit(request: Request, call_next):
             )
     try:
         return await call_next(request)
-    except Exception:
+    except Exception as error:
+        log_trace(error, "Unhandled request error")
         return JSONResponse(
             status_code=500,
             content={"error": {"code": "INTERNAL_ERROR", "message": "The server could not complete the request."}},
