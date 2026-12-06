@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://YOUR-BACKEND.onrender.com http://127.0.0.1:8000 http://localhost:8000; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="API Assistant: AI-powered analyzer for JSON, HTTP status codes and API responses.">
+  <title>API Assistant</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to content</a>
+
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <h1 class="brand-title"><span class="brand-mark" aria-hidden="true">{ }</span> API Assistant</h1>
+        <p class="brand-sub">AI-powered API response analyzer</p>
+      </div>
+      <div class="header-actions">
+        <span id="backend-status" class="status" data-state="checking" role="status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-text">Checking backend…</span>
+        </span>
+        <button id="history-toggle" class="btn btn-ghost" type="button"
+                aria-controls="history-panel" aria-expanded="true">History</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container layout">
+    <section id="workspace" class="workspace" aria-label="Analysis tools">
+      <div class="tabs" role="tablist" aria-label="Analysis tools">
+        <button class="tab" role="tab" type="button" id="tab-json" data-mode="json"
+                aria-controls="panel-json" aria-selected="true">JSON Analyzer</button>
+        <button class="tab" role="tab" type="button" id="tab-http_status" data-mode="http_status"
+                aria-controls="panel-http_status" aria-selected="false" tabindex="-1">HTTP Status Assistant</button>
+        <button class="tab" role="tab" type="button" id="tab-api_response" data-mode="api_response"
+                aria-controls="panel-api_response" aria-selected="false" tabindex="-1">API Response Analyzer</button>
+      </div>
+
+      <p class="notice" role="note">
+        <strong>Heads up:</strong> do not submit passwords, API keys, access tokens or confidential information.
+        Common secrets are redacted automatically, but this protection is not guaranteed.
+      </p>
+
+      <div class="panel" role="tabpanel" id="panel-json" aria-labelledby="tab-json">
+        <div class="panel-head">
+          <h2>JSON Analyzer</h2>
+          <p class="muted">Paste a JSON document. The AI explains its structure and fields, and points out possible problems.</p>
+        </div>
+        <form id="form-json" class="form" novalidate>
+          <div class="field">
+            <div class="field-label-row">
+              <label for="json-input">JSON</label>
+              <span class="counter" data-counter-for="json-input">0 / 20,000</span>
+            </div>
+            <textarea id="json-input" class="code-input" rows="14" spellcheck="false" autocomplete="off"
+                      placeholder='{ "user": { "id": 42, "name": "Ada" }, "roles": ["admin"] }'
+                      aria-describedby="json-error"></textarea>
+            <p id="json-error" class="field-error" hidden></p>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn" data-action="format" data-target="json-input">Format JSON</button>
+            <button type="button" class="btn btn-ghost" data-action="clear">Clear</button>
+            <span class="spacer"></span>
+            <button type="submit" class="btn btn-primary">Analyze JSON</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel" role="tabpanel" id="panel-http_status" aria-labelledby="tab-http_status" hidden>
+        <div class="panel-head">
+          <h2>HTTP Status Assistant</h2>
+          <p class="muted">Enter an HTTP status code to see what it means, why it happens and how to fix it.</p>
+        </div>
+        <form id="form-http_status" class="form" novalidate>
+          <div class="field field-narrow">
+            <label for="status-code">HTTP status code</label>
+            <input id="status-code" class="input" type="number" inputmode="numeric" min="100" max="599" step="1"
+                   placeholder="e.g. 429" aria-describedby="status-error">
+            <div class="chips" aria-label="Common status codes">
+              <button type="button" class="chip" data-code="400">400</button>
+              <button type="button" class="chip" data-code="401">401</button>
+              <button type="button" class="chip" data-code="403">403</button>
+              <button type="button" class="chip" data-code="404">404</button>
+              <button type="button" class="chip" data-code="429">429</button>
+              <button type="button" class="chip" data-code="500">500</button>
+              <button type="button" class="chip" data-code="502">502</button>
+              <button type="button" class="chip" data-code="503">503</button>
+            </div>
+            <p id="status-error" class="field-error" hidden></p>
+          </div>
+          <div class="field">
+            <div class="field-label-row">
+              <label for="status-context">Additional context <span class="muted">(optional)</span></label>
+              <span class="counter" data-counter-for="status-context">0 / 20,000</span>
+            </div>
+            <textarea id="status-context" class="input" rows="4"
+                      placeholder="e.g. Happens when our cron job calls the orders endpoint every second"></textarea>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn btn-ghost" data-action="clear">Clear</button>
+            <span class="spacer"></span>
+            <button type="submit" class="btn btn-primary">Analyze Status Code</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel" role="tabpanel" id="panel-api_response" aria-labelledby="tab-api_response" hidden>
+        <div class="panel-head">
+          <h2>API Response Analyzer</h2>
+          <p class="muted">Paste a response body (JSON or text). Status code and Content-Type are optional but help the analysis.</p>
+        </div>
+        <form id="form-api_response" class="form" novalidate>
+          <div class="field-row">
+            <div class="field">
+              <label for="response-status">HTTP status code <span class="muted">(optional)</span></label>
+              <input id="response-status" class="input" type="number" inputmode="numeric" min="100" max="599" step="1"
+                     placeholder="e.g. 500" aria-describedby="response-status-error">
+              <p id="response-status-error" class="field-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="response-content-type">Content-Type <span class="muted">(optional)</span></label>
+              <input id="response-content-type" class="input" type="text" list="content-types" autocomplete="off"
+                     placeholder="application/json">
+              <datalist id="content-types">
+                <option value="application/json"></option>
+                <option value="application/problem+json"></option>
+                <option value="text/plain"></option>
+                <option value="text/html"></option>
+                <option value="application/xml"></option>
+              </datalist>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label-row">
+              <label for="response-body">Response body</label>
+              <span class="counter" data-counter-for="response-body">0 / 20,000</span>
+            </div>
+            <textarea id="response-body" class="code-input" rows="12" spellcheck="false" autocomplete="off"
+                      placeholder='{ "success": false, "error": { "code": 429, "message": "Too many requests" } }'
+                      aria-describedby="response-error"></textarea>
+            <p id="response-error" class="field-error" hidden></p>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn" data-action="format" data-target="response-body">Format JSON</button>
+            <button type="button" class="btn btn-ghost" data-action="clear">Clear</button>
+            <span class="spacer"></span>
+            <button type="submit" class="btn btn-primary">Analyze Response</button>
+          </div>
+        </form>
+      </div>
+
+      <section id="result" class="result" aria-live="polite" aria-label="Analysis result" hidden></section>
+    </section>
+
+    <aside id="history-panel" class="history" aria-labelledby="history-title">
+      <div class="history-head">
+        <h2 id="history-title">History</h2>
+        <button id="history-clear" class="btn btn-small btn-ghost" type="button" hidden>Clear all</button>
+      </div>
+      <ul id="history-list" class="history-list"></ul>
+      <p id="history-empty" class="history-empty muted">No analysis history yet. Your previous analyses will appear here.</p>
+      <p id="history-error" class="field-error" hidden></p>
+      <button id="history-more" class="btn btn-small btn-block" type="button" hidden>Load more</button>
+      <div class="history-foot">
+        <button id="delete-data" class="btn btn-small btn-danger" type="button">Delete my data</button>
+        <p class="muted small">Deletes your guest session and every saved analysis, then starts a fresh session.</p>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="container app-footer muted small">
+    No account needed. Your history is linked to this browser only.
+  </footer>
+
+  <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
