@@ -2,10 +2,18 @@
 
 API Assistant is a student project about **Supabase and Backend-as-a-Service** and **building LLM-powered applications in Python**. It is a small web application that uses AI to explain JSON data, HTTP status codes, and API responses.
 
+## Please note!!!
+
+Please note that free tier of **Supabase,Render hostings and Google Gemini are used**. For latest commit of **08.12.2026** the application works **well**, if you found any issues please note that they can come due to unavailability of Supabase hosting or Render hosting or Google Gemini!
+Please note that **Google Gemini** may be overloaded so application may not answer to your analysis request!
+Please note that **Supabase DB** will be suspended by Provider if there is no activity in application for 1 week!
+Please note that **Render hosting** may also suspend our backend if there is no activity in application for 15 minutes!
+
 ## Project materials
 
 - **Presentation:** link will be added.
 - **YouTube video:** link will be added.
+- **Speakers notes:** [`materials/speaker_notes.txt`](materials/speaker_notes.txt)
 
 ## Team
 
