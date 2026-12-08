@@ -11,8 +11,8 @@ Please note that **Render hosting** may also suspend our backend if there is no 
 
 ## Project materials
 
-- **Presentation:** link will be added.
-- **YouTube video:** link will be added.
+- **Presentation:** [API Assistant — Project Presentation](https://docs.google.com/presentation/d/1Sb8Ry1RD0l1H3NaNHrXFn8t44Y5A__K2eI70AjwjIaM/edit).
+- **YouTube video:** [API Assistant Full App presentation (120+ minute video)](https://www.youtube.com/watch?v=QBiC4E_jRT4&feature=youtu.be).
 - **Speakers notes:** [`materials/speaker_notes.txt`](materials/speaker_notes.txt)
 
 ## Team
