@@ -1,7 +1,7 @@
 API Assistant — Video Script (120 min)
 How to use this script
 The video is split into two halves of about 60 minutes each. Speaker A records the first half (slides 1–16), then hands over to Speaker B for the second half (slides 17–30). At a relaxed recording pace of about 120 words per minute, each minute below is roughly 120 words of text.
-Lines in [square brackets] are stage directions or details to check, not words to read. Speaker A is Nikita Mukhametdinov and Speaker B is Danylo Chernyak. Full names are used only when each speaker introduces himself and at the very end; elsewhere the script says "my colleague" or uses first names.
+Text in [square brackets] contains stage directions and is not spoken. Speaker A is Nikita Mukhametdinov and Speaker B is Danylo Chernyak. Full names are used only when each speaker introduces himself and at the very end; elsewhere the script says "my colleague" or uses first names.
 Half 1 — Speaker A: idea, architecture and backend (slides 1–16, 0:00–1:00)
 Slides 1–5: introduction, problem, idea, flow, architecture (0:00–0:20)
 Slide 1 — API Assistant (3 min)
@@ -118,7 +118,7 @@ The third endpoint is DELETE /session. It deletes the current session row. Becau
 Slide 10 — Backend: Analyses (5 min)
 A: Now the endpoint that does the main work: POST /analyses.
 Look at its parameters, because they show FastAPI's dependency injection nicely. The request body is validated as an AnalysisRequest, a Pydantic model, so the type must be one of the three allowed values and the payload must have the right fields. The session comes from _require_session, so without a valid token this code never even runs. The database comes from get_supabase, and the analyzer from get_analyzer.
-The body of the function is only a few lines. First, _serialize_payload turns the request into the text we send to the model. [Nikita: if secret masking happens in this function, mention it here.] Then analyzer.analyze calls Gemini, as we saw on slide 7, and returns a validated result.
+The body of the function is only a few lines. First, _serialize_payload turns the request into the text we send to the model. Then analyzer.analyze calls Gemini, as we saw on slide 7, and returns a validated result.
 Next, we insert a row into api_analyses with four values: the session id, the analysis type, the input data, and the result as JSON. Notice that the session id comes from the validated session, not from anything the user sends. A user cannot save an analysis into someone else's session, because they never choose the session id.
 Finally, the endpoint returns the id, the type, the result and the creation date. That is exactly the format the frontend expects.
 The second function is GET /analyses/{analysis_id}, which returns one saved analysis. The interesting part is the database query. We filter by two conditions: the id must match, and the session_id must match the current session. This is called an ownership check.
@@ -183,13 +183,13 @@ Third point: line and column for invalid JSON, before anything is sent. When you
 Fourth point: a loading state with Cancel and a 60-second timeout. AI requests can take several seconds, so while waiting, the Analyze button is disabled to stop double submissions, and a spinner appears with the text "Analyzing" and a Cancel button. Cancel uses an AbortController, the browser's standard way of stopping a request. And if a request takes longer than 60 seconds, the frontend stops it and shows a clear "Request timed out" message, instead of spinning forever.
 At the bottom of the slide are the four severity labels: info, low, medium and high. Each has its own colour, but the word is always written inside the label too. This is an accessibility decision. Around one in twelve men has some form of colour blindness, so colour alone must never be the only way to show meaning.
 Slide 19 — Results screenshot 1 (4 min)
-B: [Adjust this description to match what your screenshot shows.] Here is a real result from the JSON Analyzer, running against our live backend and Gemini.
+B: Here is a real result from the JSON Analyzer, running against our live backend and Gemini.
 The input was an API response with a user and a list of orders. At the top, you can see the summary. In one sentence, the AI explains that this is a valid JSON document representing a typical REST API envelope with user details, order history and pagination data, and that there is an inconsistent data type in the order totals.
 Below the summary are small tags with the detected format, the root type and the status code. These come straight from fields in the result.
 Then the key findings. The first finding is marked medium: the total of one order is a number, 59.99, but the total of the other order is the string "120". This is exactly the kind of bug that is easy to miss when reading JSON by eye, and that can break a program that adds up the totals.
 The next findings are marked low: one order has a total of 120 but zero items, which may be an invalid state. The AI also noticed a timestamp and commented on it. This shows the AI doesn't just describe fields, it looks at the meaning of the data.
 Slide 20 — Results screenshot 2 (4 min)
-B: [Adjust to your screenshot.] This is the lower part of the same result.
+B: This is the lower part of the same result.
 Under possible causes, the AI suggests, for example, missing type casting in the backend that produced this data, or different data sources returning money values in different formats.
 Under recommended actions, it suggests standardising the type of the total field across all orders, checking the business rule where an order has a total but no items, and validating API responses against a schema.
 Then come the diagnostic commands. One is a jq command, written specifically for this data, that lists every order with the type of its total field, so you can see the problem yourself in a terminal. Each command has its Copy button.
@@ -227,12 +227,11 @@ Problem three: two versions of the specification. We had planned the project in 
 Problem four: LLM output drifts. Even with a schema, the model sometimes produced values we didn't expect, for example a format called "REST API Response" where we expected only json, text or unknown. The lesson: validation must be strict, with exact allowed values, not just "some string".
 Problem five: free-tier cold starts, which I mentioned before. The first request after a break can take up to a minute.
 Slide 25 — Failed deploys (3 min)
-B: [Adjust to your screenshot of the Render deploy history.] This slide shows something every real project has, but presentations usually hide: failed deploys.
+B: This slide shows something every real project has, but presentations usually hide: failed deploys.
 Every time we pushed a change, Render tried to build and start the backend. Several of those attempts failed: because of a missing environment variable, a configuration mistake, or code that worked locally but not on the server.
 At first this was frustrating. But each failed deploy forced us to read the logs carefully and understand exactly what the server was doing, instead of guessing. It is a big part of why we added clear configuration errors, like "Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY", and the central error logging. Those messages exist because we needed them ourselves.
 So our biggest lesson is that deploying and connecting is real work. If we started again, we would deploy a tiny version of both halves on the first day and connect them immediately. Then the integration problems would appear early, while they are small, instead of at the end.
 Slides 26–30: site demo and closing (1:43–2:00)
-[The demo slides hold screenshots. Adjust each description below to what your screenshots actually show. If you record the screen instead, follow the same order.]
 Slide 26 — Site demo: first look and JSON Analyzer (4 min)
 B: Let's look at the working website. This is API Assistant, live on GitHub Pages.
 At the top is the header with the name and a short description. On the right, there is a small status badge with a green dot and the text "Backend online". When the page loads, the frontend calls the health endpoint on our Render server. If it answers, the badge turns green. If not, it turns red and says the backend is offline. Next to it is the History button, which shows or hides the history panel.
@@ -252,8 +251,7 @@ The AI catches the problem we hoped for. The status code says success, but the b
 This example shows the value of the tool well. Each part of this response looks fine on its own. The bug is only visible when you look at the status and the body together, and that is exactly what the analyzer does.
 Slide 29 — Demo: data are updated and stored (3 min)
 B: The last demo slide proves that the data is really stored, not just shown once.
-[If the screenshot shows the history panel:] After running all three analyses, I reload the page. The guest token is still in localStorage, so the frontend checks the session with the backend, then loads the history from Supabase. All three analyses are still there, newest first, each with its type, a short summary, the start of the input, and the date and time. I click Open on the first one, and the full result comes back from the database, without a new call to Gemini.
-[If the screenshot shows the Supabase table:] Here we see the same data in the Supabase dashboard, in the api_analyses table. Each row has the session id, the type, the input data and the result as JSON, exactly as the backend saved it. And in guest_sessions you can see that we store only a token hash, never the token itself.
+Here we see the same data in the Supabase dashboard, in the api_analyses table. Each row has the session id, the type, the input data and the result as JSON, exactly as the backend saved it. And in guest_sessions you can see that we store only a token hash, never the token itself.
 When I click Delete my data and confirm, the session and all its analyses disappear from the database at once, thanks to the cascade rule, and the frontend starts a fresh, empty session.
 Slide 30 — Thank you (2 min)
 B: That brings us to the end of our presentation.
